@@ -1,0 +1,16 @@
+# The first real record (BRD 1.4, "done" line 2; decision M4): Hevelius's own repositories from 10 Nov 2026.
+repositories = [
+    "hevelius-ai/asbuild",
+    "hevelius-ai/asbuild-demo",
+    "hevelius-ai/asbuild-demo-ts",
+    "hevelius-ai/aschecked",
+    "hevelius-ai/heveliusai.com",
+    "hevelius-ai/asrecorded",
+    "hevelius-ai/auto-job-search",
+]
+start = "2026-11-10T00:00:00Z"
+end = "2026-11-28T00:00:00Z"
+agent_accounts = ["heveliusai-dev"]
+disclosures = []
+data = "data"                  # GitHub's raw replies: kept beside the record, never committed (collect writes a .gitignore there)
+output = "."
