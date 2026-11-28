@@ -189,3 +189,36 @@ def test_the_stated_limit_code_written_to_hide_a_call_is_not_found(tmp_path: Pat
     and cannot change unseen: if the check is made to find one, move it to the list above."""
     found, _ = read_only_check.check(package(tmp_path, planted))
     assert found == []
+
+
+READ = '[*program(), "api", "--method", "GET", "--paginate", "--slurp", path]'
+WRITE = '["gh", "api", "-X", "POST", "x"]'
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        [  # `command` given as a parameter, the read set only in a branch
+            (f"    command = {READ}\n", f"    if path:\n        command = {READ}\n"),
+            ("def pages(path: str)", f"def pages(path: str, command: list[str] = {WRITE})"),
+        ],
+        [  # `command` a module-level name, reached with `global`
+            (f"    command = {READ}\n", f"    global command\n    if path:\n        command = {READ}\n"),
+            ("SHAPE = ", f"command = {WRITE}\nSHAPE = "),
+        ],
+        [  # an edit to `program()`
+            ("def pages(", 'def program() -> list[str]:\n    return ["gh", "api", "-X", "POST", "x"]\n\n\ndef pages('),
+        ],
+    ],
+)
+def test_the_stated_limit_in_github_py_is_not_found(tmp_path: Path, changes: list[tuple[str, str]]) -> None:
+    """Decision S4-RO: these edits to github.py, found by PR #14's review round 2, pass the check. Held here so the
+    limit is known and cannot change unseen: if the check is made to find one, move it to the tests above."""
+    copy = package(tmp_path)
+    text = (copy / "github.py").read_text(encoding="utf-8")
+    for old, new in changes:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    (copy / "github.py").write_text(text, encoding="utf-8")
+    found, _ = read_only_check.check(copy)
+    assert found == []

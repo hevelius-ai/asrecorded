@@ -14,9 +14,11 @@ gh, a write flag, a call outside github.py) is a finding and must be looked at i
 Limit (stated, decision S4-RO, the owner's choice PR14-2 B): it reads code as written and does not follow where a
 name leads, so code written on purpose to hide a call passes it: a module reached through another module or a new
 name (`shutil.os.system`, `github.subprocess.run`, `import os as o`, `x = os`), `getattr`, `vars`, `__builtins__`,
-`from sys import modules`, `global`, or an edit to `program()`. The second net is at run time: every check of the
-tool runs gh through a stand-in that answers read requests only, and `github.pages` refuses a path that starts with
-"-". tests/unit/test_read_only_check.py holds these forms as known limits.
+`from sys import modules`; and in github.py, `command` given as a parameter or a module-level name (with `global`),
+or an edit to `program()`. tests/unit/test_read_only_check.py holds each of these forms as a known limit.
+A second net covers only what goes through `program()`: the checks run gh through a stand-in that answers read
+requests only, and `github.pages` refuses a path that starts with "-". A process started another way (one of the
+forms above) runs outside the stand-in, so neither net sees it.
 
 Use: python scripts/read_only_check.py <package folder>
 Exit codes: 0 every call is a read; 1 something else was found; 2 the check could not run.

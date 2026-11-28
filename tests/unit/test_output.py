@@ -352,11 +352,11 @@ def test_a_failed_write_whose_record_md_cannot_be_removed_gives_one_plain_senten
     )
 
 
-def one_pull_request(tmp_path: Path, merger: str, approver: str = "lee") -> None:
+def one_pull_request(tmp_path: Path, merger: str, approver: str = "lee", opener: str = "dana") -> None:
     """Data for acme/shop: pull request #5, opened by dana, merged by `merger`, approved by `approver`."""
     folder = tmp_path / "data" / "acme__shop"
     root, head, merge = "1" * 40, "2" * 40, "3" * 40
-    dana = {"login": "dana", "id": 1001, "type": "User"}
+    dana = {"login": opener, "id": 1001, "type": "User"}
     merged = "2026-11-05T10:00:00Z"
     save(folder / "repo.json", {"default_branch": "main", "created_at": "2026-10-01T00:00:00Z"})
     pulls = [{"number": 5, "merged_at": merged, "merge_commit_sha": merge, "base": {"ref": "main"}}]
@@ -468,3 +468,47 @@ def test_logins_with_no_banned_word_are_written(tmp_path: Path) -> None:
     assert "safely-reviewed (on the merged version)" in record
     assert "auto-merge switched on (account not shown)" in record
     assert "- acme/shop: history rewritten on 2026-11-06 at 10:00 UTC by lee, 1 commit brought in" in record
+
+
+def test_a_builder_with_a_banned_word_stops_the_write(tmp_path: Path) -> None:
+    one_pull_request(tmp_path, "lee", opener="safe-dana")
+    with pytest.raises(Stop) as stop:
+        write(settings_in(tmp_path))  # type: ignore[arg-type]
+    assert stop.value.message == (
+        'acme/shop #5: the login "safe-dana" holds the word "safe", which a record never uses. No record was written.'
+    )
+
+
+def test_a_pusher_with_a_banned_word_stops_the_write(tmp_path: Path) -> None:
+    folder = tmp_path / "data" / "acme__shop"
+    root, pushed = "1" * 40, "a1b2c3d" + "4" * 33
+    ops = {"login": "secure-ops", "id": 1009, "type": "User"}
+    save(folder / "repo.json", {"default_branch": "main", "created_at": "2026-10-01T00:00:00Z"})
+    save(folder / "pulls.json", [])
+    save(
+        folder / "activity.json",
+        [
+            {
+                "activity_type": "branch_creation",
+                "before": "0" * 40,
+                "after": root,
+                "timestamp": "2026-10-01T00:00:00Z",
+            },
+            {
+                "activity_type": "push",
+                "before": root,
+                "after": pushed,
+                "timestamp": "2026-11-09T10:00:00Z",
+                "actor": ops,
+            },
+        ],
+    )
+    save(folder / "main_commits.json", [])
+    piece = {"sha": pushed, "parents": [{"sha": root}], "commit": {"message": "work", "author": {"name": "ops"}}}
+    save(folder / "push" / f"{root}...{pushed}.json", [piece])
+    with pytest.raises(Stop) as stop:
+        write(settings_in(tmp_path))  # type: ignore[arg-type]
+    assert stop.value.message == (
+        'acme/shop a1b2c3d: the login "secure-ops" holds the word "secure", which a record never uses. '
+        "No record was written."
+    )
