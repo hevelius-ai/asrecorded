@@ -31,7 +31,7 @@ From the first real record, Hevelius AI Group's own repositories, 10 November 20
 | hevelius-ai/asbuild | [#2](https://github.com/hevelius-ai/asbuild/pull/2) | 2026-11-10 20:54 | pull request | heveliusai-dev | chrisz-glitch |  | yes | Agent and person | check: success |
 ```
 
-GitHub's raw replies behind this record are not committed (one of the seven repositories is private), so it cannot be written again from a copy of this repository: `write` would stop and ask for `collect`, and, as after any stop, remove `record.md` from that folder so that no record is left half old, half new. Its checksums and counts can be checked, and its rows for the six public repositories compared with GitHub.
+GitHub's raw replies behind this record are not committed (one of the seven repositories is private), so it cannot be written again from a copy of this repository: `write` would stop and ask for `collect`, and remove `record.md` from that folder so that no record is left half old, half new. Its checksums and counts can be checked, and its rows for the six public repositories compared with GitHub.
 
 ## Use it
 
