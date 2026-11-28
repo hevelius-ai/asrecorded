@@ -34,6 +34,6 @@ A log of using AsBuild v0.4.2 to build this repository: each verdict, each time 
 
 ## Summary (written at the release)
 
-- What worked:
-- What got in the way:
-- What a new user would trip on:
+- What worked: agreeing each story's checks in plain words before the build, then locking their tests, tied every build to what the owner agreed: PROVEN at all 16 heads of the four builds, each within minutes of CI, and 0 minutes lost to AsBuild.
+- What got in the way: a story pull request's locked tests are red in the repository's own gate until its build merges (D-CI1), so the owner was asked four times to merge a pull request showing failing checks; changing a locked test before that merge needed the owner's permission each time; a check holds at most three examples.
+- What a new user would trip on: PROVEN says the agreed checks now work, not that the rest of the change is right (on PR #14 the independent review found real defects after PROVEN); and every pull request no story covers (docs, tooling, a fix, the release) waits for the owner with `NO_STORY`, which reads like a fault the first time.

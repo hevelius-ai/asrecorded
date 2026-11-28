@@ -20,3 +20,5 @@ Not designed, not reviewed, not built. One line each, with its reason. An item l
 - A locked check on `acme/updated` #3's pattern (only its builder and let-in are checked; S2 story review round 1, P1, 27 Nov 2026).
 - Hand-edited saved data whose pull request number or push `before` is an absolute path ends in a traceback (PR #10 review, P2, 27 Nov 2026).
 - A settings file that is not UTF-8, or nested very deep, ends in a traceback rather than a plain sentence (PR #10 review, P3, 27 Nov 2026).
+- The six patterns' meanings in `record.md` itself (they are in the README; a reader with only `record.md` could not tell what "Automatic, no approval" covers; release walkthrough, 28 Nov 2026).
+- The declared agent-operated accounts named in `record.md` ("One account: 9, of which 8 declared agent-operated" does not say which account; release walkthrough, 28 Nov 2026).
