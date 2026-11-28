@@ -4,7 +4,7 @@ AsRecorded reads the history of GitHub repositories and writes a record of how e
 
 **It needs nothing else installed: Python 3.12 or newer and GitHub's `gh` command, signed in.** It only reads (`gh api --method GET`), installs nothing in the repositories it reads and changes nothing in them, and never calls an AI model when it runs: the same saved data gives the same record, byte for byte.
 
-From the first real record, Hevelius AI Group's own repositories, 10 to 28 November 2026 ([the whole record](records/2026-11-10_to_2026-11-28/record.md)):
+From the first real record, Hevelius AI Group's own repositories, 10 November 2026 00:00 UTC (included) to 28 November 2026 00:00 UTC (not included), with the first three of its 128 rows ([the whole record](records/2026-11-10_to_2026-11-28/record.md)):
 
 ```
 ## Totals
@@ -22,13 +22,16 @@ From the first real record, Hevelius AI Group's own repositories, 10 to 28 Novem
 - One account: 9, of which 8 declared agent-operated
 - No pull request: 9
 
-## Every change (3 of 128 rows)
+## Every change
 
 | Repository | Change | When (UTC) | How | Built by | Let in by | Approvals | AI shown | Pattern | Checks |
-| hevelius-ai/asbuild | #1 | 2026-11-10 19:21 | pull request | heveliusai-dev | chrisz-glitch |  | yes | Agent and person | check: success |
-| hevelius-ai/asbuild | #2 | 2026-11-10 20:54 | pull request | heveliusai-dev | chrisz-glitch |  | yes | Agent and person | check: success |
-| hevelius-ai/asbuild | b5c7b26 | 2026-11-10 17:05 | pushed directly | no pull request: not shown | pushed by heveliusai-dev |  | yes | No pull request | checks not read for a direct push |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hevelius-ai/asbuild | [b5c7b26](https://github.com/hevelius-ai/asbuild/commit/b5c7b260087458dd2b169eafe278d8c4b2f6ccff) | 2026-11-10 17:05 | pushed directly | no pull request: not shown | pushed by heveliusai-dev |  | yes | No pull request | checks not read for a direct push |
+| hevelius-ai/asbuild | [#1](https://github.com/hevelius-ai/asbuild/pull/1) | 2026-11-10 19:21 | pull request | heveliusai-dev | chrisz-glitch |  | yes | Agent and person | check: success |
+| hevelius-ai/asbuild | [#2](https://github.com/hevelius-ai/asbuild/pull/2) | 2026-11-10 20:54 | pull request | heveliusai-dev | chrisz-glitch |  | yes | Agent and person | check: success |
 ```
+
+GitHub's raw replies behind this record are not committed (one of the seven repositories is private), so it cannot be written again from a copy of this repository: `write` would stop and ask for `collect`, and, as after any stop, remove `record.md` from that folder so that no record is left half old, half new. Its checksums and counts can be checked, and its rows for the six public repositories compared with GitHub.
 
 ## Use it
 
@@ -70,7 +73,7 @@ Each change gets the first that fits. They are facts, not grades.
 | Two people | AI is not shown; a person using another account gave an approval, or let it in by hand |
 | Agent and person | AI is shown, or a bot opened it; a person using an account that did not open it gave an approval, or let it in by hand |
 | AI reviewer only | The only approvals came from bots or declared accounts |
-| Automatic, no approval | No approval; let in by auto-merge, a merge queue or a bot |
+| Automatic, no approval | No approval; let in by auto-merge, a merge queue, a bot, or a declared agent-operated account that did not open it |
 | One account | The account that opened it also let it in; the record says when that account is declared agent-operated |
 
 ## What a record cannot show
