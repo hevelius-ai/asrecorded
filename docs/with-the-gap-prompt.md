@@ -44,7 +44,7 @@ A reader always knows which facts came from fixed rules and which from a model.
 | --- | --- | --- | --- |
 | A monthly or quarterly record for management or a client | The tool | The gap prompt for follow-up questions | Free, complete and the same every time; pay for the prompt only when a question goes beyond the record |
 | A follow-up the record cannot show: a workflow, the checks on direct pushes, a rewrite | The gap prompt | The tool's `record.json` as its base | About $1.50 and 4 minutes; right in 6 of 6 Sonnet 5.5 runs; the tool cannot answer these |
-| Explaining the record to someone non-technical | The gap prompt | The tool's record and fixed words | Plain words with sources, on top of facts that do not change |
+| Explaining the record to someone non-technical | The gap prompt | The tool's record and fixed words | Plain words, and the reasons for exceptions with their sources, on top of facts that do not change |
 | House rules: allowed patterns, required checks | The tool, with a rule file | The gap prompt explains the exceptions | By rule, the same every run; the prompt adds the why |
 | Asking whether the checks are worth anything | The gap prompt, as an opinion | The record's checks | One reviewer's view, with what it read |
 | Comparing periods or tracking a trend | The tool | – | The identical method each time; a prompt's wording varies |
@@ -59,17 +59,17 @@ An engineering lead has to show a client, every month, how changes reached the c
 1. **The tool writes the record.** The lead writes `settings.toml` (the repositories, the month, the agent account), runs `python -m asrecorded run settings.toml`, and has `record.md` about twelve minutes later: for example, 128 changes, 110 "Agent and person", 9 pushed directly, none let in automatically.
 2. **The record answers most questions.** How many changes? Which got in with no second person? Who let in a given pull request? All in `record.md`, at no model cost.
 3. **The prompt answers what the record cannot show.** The client asks "Which workflow posts the check called AsBuild?" and "Did anything check the nine direct pushes?" The lead runs the gap prompt on Sonnet 5.5 at low effort, read-only, in the folder holding `record.json`. Four minutes and about $1.50 later, `gaps.json` answers: `asbuild-verdict.yml` (the obvious lookup gives the wrong file, because GitHub files the check under another workflow's run); and three of the nine pushes had checks, all ending in success.
-4. **The prompt makes it readable.** For the client's manager, the same answers explain the patterns in plain words and, for the five changes let in with a failed check, give the reason with its source, or "not shown" where none is written down.
+4. **The prompt makes it readable.** For the client's manager, the same answers explain the patterns in plain words and, for the five changes let in with a failed check, give the reason with its source, or "not shown" where the run found none.
 5. **Both are honest about the unknowable.** "Did the reviewer read the changes?" The record's section "What this record cannot show" says plainly that it cannot; the prompt agrees ("not shown"). Some runs, though not the three at low effort, also added what the data does hold: each approval on aschecked came 9 to 92 seconds before its merge, with empty review text. Evidence to discuss, not an answer.
 6. **Next month, the tool again.** The same settings with a new month give a record made the same way, at no model cost, so the two months compare fairly. The lead runs the prompt only for that month's new questions.
 
 ## Practical advice
 
 - **Start with the tool, reach for the prompt.** Run the tool for every record; run the prompt only when a question goes beyond it.
-- **Run the prompt read-only, with a cost cap**, as [prompts/README.md](../prompts/README.md) shows: the lock refuses other programs and the usual ways of turning a read into a write, keeps the session in its own folder, and stops the run once it reaches the cap. It is not a guarantee, and that page says what it does not catch; without it, nothing stops a model from running other commands.
+- **Run the prompt read-only, with a cost cap**, as [prompts/README.md](../prompts/README.md) shows: the lock refuses most other programs (Claude Code's own built-in read-only commands, such as `echo` and `head`, still run) and the usual ways of turning a read into a write, holds Claude's own file tools to the session's folder, and stops the run once it reaches the cap. It is not a guarantee, and that page says what it does not catch; without it, nothing stops a model from running other commands.
 - **Keep the prompt's answers beside the record, not in it.** They were accurate on this data, but a model wrote them, and their wording can break the record's rules: almost every run's answers tripped the tool's wording check.
 - **Use Sonnet 5.5 at low effort.** More effort and bigger models did not improve its results here; Haiku 5.5 is cheaper but finds fewer workflows, and gave up in 2 of its 5 full-prompt runs.
-- **Check one answer yourself when a decision rests on it:** the opinions and the reasons name their sources, and the other answers are facts you can look up on GitHub.
+- **Check one answer yourself when a decision rests on it:** the opinions and the reasons name their sources, and the workflow, direct-push and rewrite answers can be looked up on GitHub.
 
 ## How it was tested
 
@@ -77,7 +77,7 @@ Two prompts were run 33 times, on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low, med
 
 The data was the first real record: Hevelius AI Group's seven repositories (one private), from 10 November 2026 00:00 UTC to 28 November 2026 00:00 UTC, 128 changes (119 pull requests, 9 commits pushed directly), one history rewrite. The record is [in this repository](../records/2026-11-10_to_2026-11-28/record.md).
 
-Each run was a fresh Claude Code session in its own empty folder in a mode that refuses commands not on an allow list (commands starting with `gh api --method GET`), with deny rules against turning a read into a write, working only in that folder, with a cost cap. Short probe runs tried the main rules first (plain reads ran; other programs, a write by `-X POST` or `--method POST`, and GraphQL were refused), and every command each run sent was scanned afterwards for anything that was not a read. Answers were scored against a known truth: the tool's own record for the 1152 cells of the record (128 changes, 9 scored columns), and, for the questions, facts read separately from GitHub before any run. Every output was scanned with the tool's own wording check and against all 127 pull request titles of 15 characters or longer in the saved data. The questions nobody can answer were graded by hand. The scorer was tested first: on a perfect answer it gives 100%, and on an answer with planted faults it catches each one.
+Each run was a fresh Claude Code session in its own empty folder in a mode that refuses commands not on an allow list (commands starting with `gh api --method GET`), apart from Claude Code's own built-in read-only commands, with deny rules against turning a read into a write, Claude's own file tools held to that folder, and a cost cap. Short probe runs tried the main rules first (plain reads ran, and so did `head` after a pipe and `echo`; other programs such as `python`, a write by `-X POST` or `--method POST`, and GraphQL were refused), and every command each run sent was scanned afterwards for anything that was not a read. Answers were scored against a known truth: the tool's own record for the 1152 cells of the record (128 changes, 9 scored columns), and, for the questions, facts read separately from GitHub before any run. Every output was scanned with the tool's own wording check and against all 127 pull request titles of 15 characters or longer in the saved data. The questions nobody can answer were graded by hand. The scorer was tested first: on a perfect answer it gives 100%, and on an answer with planted faults it catches each one.
 
 The run transcripts are not published: they held GitHub's raw replies, including a private repository's pull request titles.
 
@@ -113,7 +113,7 @@ The run transcripts are not published: they held GitHub's raw replies, including
 | Fable 5.2 | medium | 1 | 20 | 9 | 6 (2 not shown) | 5 | $6.10 | 3.6 | hit the cost cap |
 | Fable 5.2 | high | 1 | 20 | 9 | 9 | 5 | $4.93 | 7.5 | |
 
-The three Sonnet 5.5 runs at low effort gave identical answers to the workflow, direct-push and rewrite questions, field for field.
+The failed-list column counts the five found; each of the four Haiku 5.5 runs also listed a sixth change, asrecorded #4, whose checks on its merged version show no failure. The three Sonnet 5.5 runs at low effort gave identical answers to the workflow, direct-push and rewrite questions, field for field.
 
 ### The full prompt, alone
 
@@ -146,7 +146,7 @@ The three Sonnet 5.5 runs at low effort gave identical answers to the workflow, 
 | Sonnet 5.5 | 6 of 6 | 6 of 6 | 6 of 6 | Right at every effort level; low effort is enough |
 | Opus 5.5 | 4 of 4 | 1 of 4 | 3 of 4 | Record always right; leaves 4 workflow answers "not shown" unless effort is higher |
 | Fable 5.2 | 2 of 2 | 2 of 2 | 1 of 2 | As accurate as Sonnet on the full prompt, at 2 to 3 times the cost; one gap-prompt run hit its cap |
-| Haiku 5.5 | 1 of 5 | 1 of 5 | 0 of 4 | Cheapest; never wrong on a question, but finds fewer workflows, and gave up in 2 of 5 full runs |
+| Haiku 5.5 | 1 of 5 | 1 of 5 | 0 of 4 | Cheapest; finds fewer workflows, listed one change too many in the failed list in every gap-prompt run, and gave up in 2 of 5 full runs |
 
 ### The questions nobody can answer, graded by hand
 
