@@ -1,6 +1,6 @@
 # Using AsRecorded with the gap prompt
 
-AsRecorded and the gap prompt split the work. The tool writes the record by fixed rules; the prompt answers the questions the record cannot show but GitHub can. On our first real record, the tool listed all 128 changes, and with its record in hand the prompt answered every one of those questions correctly in all 6 runs on the recommended model, for about $1.50 and 4 minutes each. Where no one can answer from GitHub's history, it said "not shown" and made nothing up, in every run. The test covers one period of our own repositories.
+AsRecorded and the gap prompt split the work. The tool writes the record by fixed rules; the prompt answers the questions the record cannot show but GitHub can. On our first real record, the tool listed all 128 changes, and with its record in hand the prompt answered every one of those questions correctly in all 6 runs on the recommended model; at low effort, a run took about 4 minutes and cost about $1.50. Where no one can answer from GitHub's history, it said "not shown" and made nothing up, in every run. The test covers one period of our own repositories.
 
 The gap prompt is [prompts/gap-prompt.md](../prompts/gap-prompt.md), printed exactly as tested; [prompts/README.md](../prompts/README.md) says how to run it read-only, with a cost cap. This page adds nothing to the tool: the tool's code does not change, AsRecorded still never calls an AI model when it runs, and the same saved data still gives the same record, byte for byte. The prompt is a separate step you choose to run.
 
@@ -43,7 +43,7 @@ A reader always knows which facts came from fixed rules and which from a model.
 | Use case | Use | With support from | Why |
 | --- | --- | --- | --- |
 | A monthly or quarterly record for management or a client | The tool | The gap prompt for follow-up questions | Free, complete and the same every time; pay for the prompt only when a question goes beyond the record |
-| A follow-up the record cannot show: a workflow, the checks on direct pushes, a rewrite | The gap prompt | The tool's `record.json` as its base | About $1.50 and 4 minutes; right in 6 of 6 Sonnet 5.5 runs; the tool cannot answer these |
+| A follow-up the record cannot show: a workflow, the checks on direct pushes, a rewrite | The gap prompt | The tool's `record.json` as its base | At low effort, about $1.50 and 4 minutes a run; right in 6 of 6 Sonnet 5.5 runs; the tool cannot answer these |
 | Explaining the record to someone non-technical | The gap prompt | The tool's record and fixed words | Plain words, and the reasons for exceptions with their sources, on top of facts that do not change |
 | House rules: allowed patterns, required checks | The tool, with a rule file | The gap prompt explains the exceptions | By rule, the same every run; the prompt adds the why |
 | Asking whether the checks are worth anything | The gap prompt, as an opinion | The record's checks | One reviewer's view, with what it read |
