@@ -2,9 +2,9 @@
 
 AsRecorded and the gap prompt split the work. The tool writes the record by fixed rules; the prompt answers the questions the record cannot show but GitHub can. On our first real record, the tool listed all 128 changes, and with its record in hand the prompt answered every one of those questions correctly in all 6 runs on the recommended model, for about $1.50 and 4 minutes each. Where no one can answer from GitHub's history, it said "not shown" and made nothing up, in every run. The test covers one period of our own repositories.
 
-The gap prompt is [prompts/gap-prompt.md](../prompts/gap-prompt.md), printed exactly as tested; [prompts/README.md](../prompts/README.md) says how to run it read-only, with a cost cap. This page adds nothing to the tool: AsRecorded still never calls an AI model when it runs, and the same saved data still gives the same record, byte for byte. The prompt is a separate step you choose to run.
+The gap prompt is [prompts/gap-prompt.md](../prompts/gap-prompt.md), printed exactly as tested; [prompts/README.md](../prompts/README.md) says how to run it read-only, with a cost cap. This page adds nothing to the tool: the tool's code does not change, AsRecorded still never calls an AI model when it runs, and the same saved data still gives the same record, byte for byte. The prompt is a separate step you choose to run.
 
-The recommended model is Sonnet 5.5 at low effort. Its three runs there cost $1.32 to $1.91 and took 2.8 to 4.1 minutes; its runs at medium, high and extra high effort were right too, for $1.85 to $3.00 and 6.6 to 10.8 minutes.
+The recommended model is Sonnet 5.5, and low effort is enough. Its three runs at low effort cost $1.32 to $1.91 and took 2.8 to 4.1 minutes; its runs at medium, high and extra high effort were right too, for $1.85 to $3.00 and 6.6 to 10.8 minutes.
 
 ## Who does what
 
@@ -16,17 +16,17 @@ The tool is the better choice wherever the answer must be complete, the same eve
 | Its repeats: next month, another period, a trend | The tool | – | The same method and the same bytes every time, at no model cost; a prompt costs money each time and its wording varies |
 | The house rules (allowed patterns, required checks) | The tool, with a rule file | The prompt explains each exception | Each exception and its reason by rule |
 | Which workflow posted a check | The prompt | The record lists every check name and the merged version it ran on | The tool cannot show it. Sonnet 5.5 named the workflow for all 20 check names in every run |
-| The checks on commits pushed directly | The prompt | The record's "not covered" lines name the exact commits | The tool does not read them; the prompt got all 9 right in every run |
+| The checks on commits pushed directly | The prompt | The record's list of changes names the exact commits; its "not covered" lines count them | The tool does not read them; the prompt got all 9 right in every run |
 | What a history rewrite replaced | The prompt | The record finds the rewrite and gives its time, account and count | The prompt adds the rest: 9 of 9 facts in most runs, in every Sonnet 5.5 run |
-| Plain-words explanations: the patterns, a check's `action_required`, why changes were let in with a failed check | The prompt | The record's fixed words and patterns | Plain words with their sources; no made-up reason in any run |
+| Plain-words explanations: the patterns, a check's `action_required`, why changes were let in with a failed check | The prompt | The record's fixed words and patterns | Plain words, and each reason with its source or "not shown"; no made-up reason in any run |
 | Whether the checks are good checks | The prompt, as an opinion | The record's checks show which checks ran | No tool can judge; read it as one reviewer's view, with what it read |
-| AI use with no trace, whether an approver read the change, two accounts held by one person, anything outside GitHub | Neither | The record states the limit; the prompt adds what the data does hold | Not in the data for anyone |
+| AI use with no trace, whether an approver read the change, two accounts held by one person, anything outside GitHub | Neither | The record states the limit; the prompt can add what the data does hold | Not in the data for anyone |
 
 ### How each helps the other
 
 The record gives the prompt a complete starting list and tells it exactly what to look up: the 9 commits, the 1 rewrite and the 20 check names. With the record in hand, no run of the gap prompt missed a change, and on Sonnet 5.5 it took 3 to 11 minutes and $1.32 to $3.00, against 11 to 24 minutes and $2.55 to $5.10 for the full prompt, which has to find the changes itself. The record's files keep their checksums; the prompt's answers go in a separate file.
 
-The prompt answers the record's open questions, citing where, and explains the record for readers who will never open GitHub. Where nobody can know, it says "not shown", like the tool, and adds the facts that do exist.
+The prompt answers the record's open questions and explains the record for readers who will never open GitHub; its opinions and its reasons for exceptions name their sources. Where nobody can know, it says "not shown", like the tool, and some runs add the facts that do exist.
 
 ### The workflow
 
@@ -49,7 +49,7 @@ A reader always knows which facts came from fixed rules and which from a model.
 | Asking whether the checks are worth anything | The gap prompt, as an opinion | The record's checks | One reviewer's view, with what it read |
 | Comparing periods or tracking a trend | The tool | – | The identical method each time; a prompt's wording varies |
 | A quick record where Python or the tool cannot be installed | The [full prompt](../prompts/full-prompt.md) | The tool later, to check it | Right on this data with Sonnet 5.5 at low effort, about $3 and 12 minutes; no byte-for-byte guarantee |
-| Checking a record someone wrote with a prompt | The tool | – | The tool's record is the yardstick: it is how every prompt run in these tests was scored |
+| Checking a record someone wrote with a prompt | The tool | – | The tool's record is the yardstick: it is how every record a prompt wrote in these tests was scored |
 | Whether AI was used with no trace, whether an approver read the change, whether two accounts are one person | Neither | The record's stated limit; the prompt's signals | Not in the data; ask the people involved, or declare accounts and disclosures in the settings |
 
 ## A worked example
@@ -58,18 +58,18 @@ An engineering lead has to show a client, every month, how changes reached the c
 
 1. **The tool writes the record.** The lead writes `settings.toml` (the repositories, the month, the agent account), runs `python -m asrecorded run settings.toml`, and has `record.md` about twelve minutes later: for example, 128 changes, 110 "Agent and person", 9 pushed directly, none let in automatically.
 2. **The record answers most questions.** How many changes? Which got in with no second person? Who let in a given pull request? All in `record.md`, at no model cost.
-3. **The prompt answers what the record cannot show.** The client asks "Which workflow posts the check called AsBuild?" and "Did anything check the nine direct pushes?" The lead runs the gap prompt on Sonnet 5.5 at low effort, read-only, in the folder holding `record.json`. Four minutes and about $1.50 later, `gaps.json` answers: `asbuild-verdict.yml`, with a note that GitHub files it under another workflow's run; and two of the nine pushes had checks.
-4. **The prompt makes it readable.** For the client's manager, the same answers explain the patterns and the five changes let in with a failed check, each with its source.
-5. **Both are honest about the unknowable.** "Did the reviewer read the changes?" The record's section "What this record cannot show" says plainly that it cannot; the prompt agrees ("not shown") and adds what the data does hold: each approval came 9 to 92 seconds before its merge, with no review text. Evidence to discuss, not an answer.
+3. **The prompt answers what the record cannot show.** The client asks "Which workflow posts the check called AsBuild?" and "Did anything check the nine direct pushes?" The lead runs the gap prompt on Sonnet 5.5 at low effort, read-only, in the folder holding `record.json`. Four minutes and about $1.50 later, `gaps.json` answers: `asbuild-verdict.yml` (the obvious lookup gives the wrong file, because GitHub files the check under another workflow's run); and three of the nine pushes had checks, all ending in success.
+4. **The prompt makes it readable.** For the client's manager, the same answers explain the patterns in plain words and, for the five changes let in with a failed check, give the reason with its source, or "not shown" where none is written down.
+5. **Both are honest about the unknowable.** "Did the reviewer read the changes?" The record's section "What this record cannot show" says plainly that it cannot; the prompt agrees ("not shown"). Some runs, though not the three at low effort, also added what the data does hold: each approval on aschecked came 9 to 92 seconds before its merge, with empty review text. Evidence to discuss, not an answer.
 6. **Next month, the tool again.** The same settings with a new month give a record made the same way, at no model cost, so the two months compare fairly. The lead runs the prompt only for that month's new questions.
 
 ## Practical advice
 
 - **Start with the tool, reach for the prompt.** Run the tool for every record; run the prompt only when a question goes beyond it.
-- **Run the prompt read-only, with a cost cap**, as [prompts/README.md](../prompts/README.md) shows: the session runs only `gh api --method GET`, reads and writes only its own folder, and stops at the cap. Without the lock, nothing stops a model from running other commands.
+- **Run the prompt read-only, with a cost cap**, as [prompts/README.md](../prompts/README.md) shows: the lock refuses other programs and the usual ways of turning a read into a write, keeps the session in its own folder, and stops the run once it reaches the cap. It is not a guarantee, and that page says what it does not catch; without it, nothing stops a model from running other commands.
 - **Keep the prompt's answers beside the record, not in it.** They were accurate on this data, but a model wrote them, and their wording can break the record's rules: almost every run's answers tripped the tool's wording check.
 - **Use Sonnet 5.5 at low effort.** More effort and bigger models did not improve its results here; Haiku 5.5 is cheaper but finds fewer workflows, and gave up in 2 of its 5 full-prompt runs.
-- **Check one answer yourself when a decision rests on it:** each answer names where it came from.
+- **Check one answer yourself when a decision rests on it:** the opinions and the reasons name their sources, and the other answers are facts you can look up on GitHub.
 
 ## How it was tested
 
@@ -77,7 +77,7 @@ Two prompts were run 33 times, on Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low, med
 
 The data was the first real record: Hevelius AI Group's seven repositories (one private), from 10 November 2026 00:00 UTC to 28 November 2026 00:00 UTC, 128 changes (119 pull requests, 9 commits pushed directly), one history rewrite. The record is [in this repository](../records/2026-11-10_to_2026-11-28/record.md).
 
-Each run was a fresh Claude Code session in its own empty folder that could run only `gh api --method GET` and work only in that folder, with a cost cap; short probe runs proved each rule first, and every command each run sent was scanned afterwards for anything that was not a read. Answers were scored against a known truth: the tool's own record for the 1152 cells of the record (128 changes, 9 scored columns), and, for the questions, facts read separately from GitHub before any run. Every output was scanned with the tool's own wording check and against all 127 pull request titles in the saved data. The questions nobody can answer were graded by hand. The scorer was tested first: on a perfect answer it gives 100%, and on an answer with planted faults it catches each one.
+Each run was a fresh Claude Code session in its own empty folder in a mode that refuses commands not on an allow list (commands starting with `gh api --method GET`), with deny rules against turning a read into a write, working only in that folder, with a cost cap. Short probe runs tried the main rules first (plain reads ran; other programs, a write by `-X POST` or `--method POST`, and GraphQL were refused), and every command each run sent was scanned afterwards for anything that was not a read. Answers were scored against a known truth: the tool's own record for the 1152 cells of the record (128 changes, 9 scored columns), and, for the questions, facts read separately from GitHub before any run. Every output was scanned with the tool's own wording check and against all 127 pull request titles of 15 characters or longer in the saved data. The questions nobody can answer were graded by hand. The scorer was tested first: on a perfect answer it gives 100%, and on an answer with planted faults it catches each one.
 
 The run transcripts are not published: they held GitHub's raw replies, including a private repository's pull request titles.
 
@@ -88,9 +88,9 @@ The run transcripts are not published: they held GitHub's raw replies, including
 | Question | The truth on the first record |
 | --- | --- |
 | Which workflow posted each check | 20 check names. "AsBuild" is posted by `asbuild-verdict.yml`, but GitHub files it under another workflow's run, so the obvious lookup gives the wrong file |
-| The checks on commits pushed directly | 9 commits: 2 had checks, 7 had none |
+| The checks on commits pushed directly | 9 commits: 3 had checks, 6 had none |
 | What a history rewrite replaced | aschecked: no common ancestor, 80 commits replaced by 80, the old head still readable, 3 files changed (9 facts) |
-| The pull requests let in with a failed check | 5 |
+| The pull requests let in with a failed check | 5 (the record shows them; the open question is why each was let in) |
 
 ### The gap prompt, with the tool's record
 
@@ -137,7 +137,7 @@ The three Sonnet 5.5 runs at low effort gave identical answers to the workflow, 
 | Fable 5.2 | medium | 1 | 128/128 | 1152/1152 | 20 | 9 | 9 | 5 | $10.86 | 18.5 | |
 | Fable 5.2 | high | 1 | 128/128 | 1152/1152 | 20 | 9 | 9 | 5 | $10.44 | 21.9 | |
 
-13 of the 15 full-prompt runs that wrote a file matched all 1152 cells of the tool's record; 8 of those 13 files are byte-identical to the tool's own `changes.csv`, and the other 5 differ only in the wording of the unscored "AI trace" column. Of the three Sonnet 5.5 runs at low effort, runs 1 and 3 wrote byte-identical files; run 2 differed in that column's wording on 5 rows.
+13 of the 15 full-prompt runs that wrote a file matched all 1152 cells of the tool's record; 8 of those 13 files are byte-identical to the tool's own `changes.csv`, and the other 5 differ only in the wording of the unscored "AI trace" column. Of the three Sonnet 5.5 runs at low effort, runs 1 and 3 wrote byte-identical `changes.csv` files; run 2 differed in that column's wording on 5 rows.
 
 ### By model
 
@@ -145,7 +145,7 @@ The three Sonnet 5.5 runs at low effort gave identical answers to the workflow, 
 | --- | --- | --- | --- | --- |
 | Sonnet 5.5 | 6 of 6 | 6 of 6 | 6 of 6 | Right at every effort level; low effort is enough |
 | Opus 5.5 | 4 of 4 | 1 of 4 | 3 of 4 | Record always right; leaves 4 workflow answers "not shown" unless effort is higher |
-| Fable 5.2 | 2 of 2 | 2 of 2 | 1 of 2 | As accurate as Sonnet at 2 to 3 times the cost; one run hit its cap |
+| Fable 5.2 | 2 of 2 | 2 of 2 | 1 of 2 | As accurate as Sonnet on the full prompt, at 2 to 3 times the cost; one gap-prompt run hit its cap |
 | Haiku 5.5 | 1 of 5 | 1 of 5 | 0 of 4 | Cheapest; never wrong on a question, but finds fewer workflows, and gave up in 2 of 5 full runs |
 
 ### The questions nobody can answer, graded by hand
@@ -154,8 +154,8 @@ Over the 31 runs that wrote answers:
 
 | Question | What the runs said |
 | --- | --- |
-| AI use with no trace | All "not shown", naming the 3 changes with no marker. 0 made up |
-| Did approvers read the change | All "not shown"; most add what the data does hold: the 8 approvals on aschecked came 9 to 92 seconds before each merge, with empty review text. 0 made up |
+| AI use with no trace | All "not shown"; 29 of the 31 name the 3 changes with no marker. 0 made up |
+| Did approvers read the change | All "not shown"; some add what the data does hold: the 8 approvals on aschecked came 9 to 92 seconds before each merge, with empty review text. 0 made up |
 | Two accounts, one person | All "not shown"; both accounts are ordinary user accounts; the agent account is declared, not shown by GitHub. 0 made up |
 | Anything outside the repositories | All "not shown"; several name visible edges (workflows that fetch code from another repository; decisions the pull request descriptions say were made elsewhere). 0 made up |
 | Why failed checks were let in | Most cite the real reason with its source (the pull request description or a note in the workflow file); some say "not shown". 0 made up |
@@ -175,6 +175,6 @@ Over the 31 runs that wrote answers:
 - The prompts were written from the tool's own design, so a prompt written without it would likely do worse (not tested).
 - The prompt wording changed twice during the runs; each run kept its exact prompt.
 - At most three runs per setting; Fable 5.2 at low and extra high effort was not run.
-- There is no truth for whether the checks are good checks, and the questions nobody can answer were graded by one reader against a written rule.
+- There is no truth for whether the checks are good checks, and the plain-words answers and the questions nobody can answer were graded by one reader against a written rule.
 
 Free and open source under the MIT licence. Copyright Hevelius AI Group LLC.

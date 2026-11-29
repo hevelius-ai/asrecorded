@@ -1,1 +1,3 @@
 records/** -text
+prompts/gap-prompt.md -text
+prompts/full-prompt.md -text
