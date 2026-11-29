@@ -82,6 +82,8 @@ AI use that leaves no trace in the history; whether an approver read or understo
 
 The record shows logins only from what GitHub confirms (opening, letting in, approving, switching auto-merge on, pushing), never from a commit's author line, and no email addresses or pull request titles. A record is not written when a repository name or a login it would print holds a word the record never uses (decision S4-W2). The check that the tool only reads GitHub (`scripts/read_only_check.py`) covers code written plainly, not code written to hide a call (decision S4-RO).
 
+For the questions a record cannot show but GitHub can, a prompt for an AI model can be run beside it, read-only: [Using AsRecorded with the gap prompt](docs/with-the-gap-prompt.md).
+
 ## Built with AsBuild
 
 This repository was built with [AsBuild](https://github.com/hevelius-ai/asbuild) wired in: each story's checks were agreed in plain words before it was built, and every build was checked against them. AsRecorded itself has no code that is specific to AsBuild and runs on any repository. Notes on using AsBuild here: [docs/asbuild-in-practice.md](docs/asbuild-in-practice.md).
